@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Kiểm tra báo cáo XRF</title>
+<title>KIỂM TRA DATA XRF</title>
 <meta name="claude:search" content="Công cụ web kiểm tra báo cáo XRF (Total Analysis Report, EDX1800E) dạng Excel .xls. Kéo thả nhiều file, hiển thị Pass hoặc NG, chỉ ra file bị trùng ảnh phổ, trùng Intensity, chồng giờ đo và cho xem ảnh so sánh. Giống công cụ rà soát gian lận dữ liệu thử nghiệm RoHS.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -19,7 +19,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-o
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:10px 18px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--ac2);color:#fff}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
 .mark{width:34px;height:34px;border-radius:9px;background:#fff2;display:grid;place-items:center} /* LOGO: thay nội dung .mark bằng logo */
-.brand b{font-size:16px;display:block;line-height:1.1}.brand span{font-size:12px;opacity:.7}
+.brand b{font-size:17px;letter-spacing:.04em;display:block;line-height:1.15}.cr{display:block;font-size:11.5px;line-height:1.45;opacity:.85;margin-top:2px}.cr a{color:#fff}.top{flex-wrap:wrap}.lg{display:flex;gap:4px;margin:0 8px}.lg button{padding:3px;border-radius:6px;opacity:.55;line-height:0}.lg button.on{opacity:1;background:#fff3;box-shadow:inset 0 0 0 1.5px #fff}.lg svg{border-radius:3px}
 .tb{padding:7px 12px;border-radius:8px;color:#fff;font-weight:500}.tb:hover{background:#fff2}
 .tb.p{background:#fff;color:var(--ac2)}.tb.p:hover{background:#e8ecf7}
 .tb[hidden]{display:none}
@@ -89,29 +89,29 @@ th{color:var(--mut);font-weight:600;font-size:12.5px}tr.eq td{background:var(--n
 </head>
 <body>
 <header class="top">
-  <div class="brand"><div class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h4l3-12 4 14 3-9 2 7h4"/></svg></div><div><b>Kiểm tra báo cáo XRF</b><span>EDX1800E · Total Analysis Report</span></div></div>
-  <button class="tb p" id="pick" hidden>Thêm file</button>
-  <button class="tb" id="pickd" hidden>Thư mục</button>
-  <button class="tb" id="csv" hidden>Xuất CSV</button>
-  <button class="tb" id="clr" hidden>Xóa tất cả</button>
-  <button class="tb" id="rl" title="Quy tắc kiểm tra">Quy tắc</button>
+  <div class="brand"><div class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h4l3-12 4 14 3-9 2 7h4"/></svg></div><div><b id="ttl" data-i="ttl"></b><span class="cr">동양이엔피(주) · <a href="http://www.dyenp.com" target="_blank" rel="noopener">http://www.dyenp.com</a><br>IQC 품질관리팀 팀장 레바탕<br>주 소 : Hanoi - Vietnam · Mobile : 0904.459.593<br>E-MAIL : <a href="mailto:lbthang@dyenp.com">lbthang@dyenp.com</a></span></div></div>
+  <button class="tb p" id="pick" data-i="add" hidden></button>
+  <button class="tb" id="pickd" data-i="dir" hidden></button>
+  <button class="tb" id="csv" data-i="csv" hidden></button>
+  <button class="tb" id="clr" data-i="clr" hidden></button>
+  <div class="lg" id="lg"></div><button class="tb" id="rl" data-i="rules"></button>
   <button class="tb" id="th" title="Đổi giao diện sáng/tối">◐</button>
 </header>
 <input id="fd" type="file" webkitdirectory hidden><input id="fi" type="file" multiple accept=".xls,.xlsx" hidden>
 
 <section id="empty"><div id="drop">
   <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-  <h2>Kéo thả báo cáo XRF vào đây</h2>
-  <p>Nhận nhiều lô, nhiều ngày (vài trăm file). Ứng dụng tự gom theo lô và đối chiếu chéo giữa các lô. Dữ liệu xử lý ngay trên máy bạn.</p>
-  <button class="btn p" id="pick2">Chọn file</button> <button class="btn" id="pickd2">Chọn thư mục</button>
+  <h2 data-i="e_h"></h2>
+  <p data-i="e_p"></p>
+  <button class="btn p" id="pick2" data-i="e_f"></button> <button class="btn" id="pickd2" data-i="e_d"></button>
 </div></section>
 
 <main id="app" hidden>
   <div id="prog"><i></i></div>
   <div id="sum"></div><div id="note"></div>
   <div class="ws">
-    <aside class="side"><div class="sh"><input id="q" type="search" placeholder="Tìm lô hoặc tên file…" aria-label="Tìm lô hoặc tên file">
-      <div class="seg" id="seg"><button data-flt="all" class="on">Tất cả</button><button data-flt="ng">NG</button><button data-flt="ok">Pass</button></div></div><div id="ls"></div></aside>
+    <aside class="side"><div class="sh"><input id="q" type="search" data-ip="q">
+      <div class="seg" id="seg"><button data-flt="all" class="on" data-i="all"></button><button data-flt="ng">NG</button><button data-flt="ok">Pass</button></div></div><div id="ls"></div></aside>
     <section class="det" id="det"></section>
   </div>
 </main>
@@ -124,7 +124,21 @@ th{color:var(--mut);font-weight:600;font-size:12.5px}tr.eq td{background:var(--n
 const $=id=>document.getElementById(id);
 const store=new Map(),ID=[],U=new Map();let results=[],sel=null,flt='all',qs='';const open=new Set();
 const pad=n=>String(n).padStart(2,'0');
-const KL={img:'Trùng ảnh',int:'Trùng Intensity',time:'Thời gian đo',name:'Tên / vật liệu',val:'Giá trị'};
+const L={"vi": {"ttl": "KIỂM TRA DATA XRF", "add": "Thêm file", "dir": "Thư mục", "csv": "Xuất CSV", "clr": "Xóa tất cả", "rules": "Quy tắc", "e_h": "Kéo thả báo cáo XRF vào đây", "e_p": "Nhận nhiều lô, nhiều ngày (vài trăm file). Ứng dụng tự gom theo lô và đối chiếu chéo giữa các lô. Dữ liệu xử lý ngay trên máy bạn.", "e_f": "Chọn file", "e_d": "Chọn thư mục", "s_lot": "Số lô", "s_file": "Số file", "s_ok": "Lô Pass", "s_ng": "Lô NG", "s_fng": "File NG", "q": "Tìm lô hoặc tên file…", "all": "Tất cả", "nolot": "Không có lô phù hợp", "pick": "Chọn một lô ở danh sách bên trái.", "lot": "Lô {0}", "nfile": "{0} file", "ngn": "NG · {0}/{1} file", "ngc": "{0} NG", "toggle": "Mở / thu gọn tất cả", "rel": "Liên quan lô khác:", "img_n": "{0} ảnh", "more": "… và {0} dấu hiệu khác (xem file CSV)", "none": "Không phát hiện bất thường", "b_img": "Xem ảnh", "b_cmp": "So sánh", "k_img": "Trùng ảnh", "k_int": "Trùng Intensity", "k_time": "Thời gian đo", "k_name": "Tên / vật liệu", "k_val": "Giá trị", "c_h": "So sánh hai file", "c_same": "Cùng lô", "c_diff": "Khác lô", "c_meas": "Đo: {0} · {1}s", "c_img": "Ảnh phổ / ảnh mẫu · {0} ảnh trùng", "c_dup": "TRÙNG", "c_i": "ảnh {0}/{1}", "c_noimg": "Không có ảnh trùng.", "c_rest": "Ảnh còn lại của hai file", "c_int": "Intensity · {0}/{1} nguyên tố trùng khớp", "c_el": "Nguyên tố", "c_l": "File trái", "c_r": "File phải", "c_d": "Chênh lệch", "c_leg": "Đỏ: trùng khớp hoàn toàn. Vàng: lệch trong ±0.5%.", "c_t": "Thời gian đo", "c_L": "Trái", "c_R": "Phải", "c_ov": "Chồng lấn {0} giây", "c_no": "Không chồng lấn", "close": "Đóng", "r_h": "Quy tắc đánh dấu NG", "r1": "Trùng ảnh phổ/ảnh mẫu với file khác (kể cả khác lô).", "r2": "Trùng hoặc gần như trùng (±0.5%) Intensity với file khác, nhất là cùng loại vật liệu ở lô khác.", "r3": "Trùng hoặc chồng lấn thời gian đo.", "r4": "Giờ trong file lệch so với giờ ở tên file.", "r5": "Tên vật liệu không khớp tên file.", "r6": "Kết quả Pass/Content/Intensity mâu thuẫn với Limits.", "r_n": "Kết quả chỉ là dấu hiệu nghi vấn, cần người xác nhận lại.", "n_none": "Không có file .xls/.xlsx nào ({0} mục đã nhận)", "n_ign": "Bỏ qua {0} file không phải .xls/.xlsx", "n_dup": "Bỏ qua {0} file trùng tên và dung lượng với file đã nạp: {1}", "err": "Không đọc được file: {0}", "x_ot": "[LÔ KHÁC: {0}]", "x_day": "Ngày đo ({0}) khác ngày ở tên file", "x_hr": "Giờ đo {0} lệch với giờ tên file: chênh {1}s, dự kiến khoảng {2}–{3}s", "x_mat": "Material Name \"{0}\" không khớp tên file", "x_lim": "{0}: Content {1} ≥ Limits {2} nhưng ghi Pass", "x_i0": "{0}: có Content {1} ppm nhưng Intensity = 0", "x_nd": "{0}: Intensity {1} lớn nhưng Content = ND", "x_img": "Trùng {0} ảnh (phổ/ảnh mẫu) với {1}", "x_ia": "Trùng toàn bộ Intensity ({0}) với {1}", "x_ib": "Trùng {0} giá trị Intensity ({1}) với {2}", "x_ic": "Intensity gần như trùng ±0.5% ({0}) với {1}", "x_td": "Trùng Test Date {0} với {1}", "x_ov": "Thời gian đo ({0} → {1}) chồng lấn với {2} ({3} → {4})"}, "ko": {"ttl": "XRF 데이터 검사", "add": "파일 추가", "dir": "폴더", "csv": "CSV 내보내기", "clr": "모두 지우기", "rules": "규칙", "e_h": "XRF 보고서를 여기에 끌어다 놓으세요", "e_p": "여러 로트·여러 날짜(수백 개 파일)를 받을 수 있습니다. 로트별로 자동 분류하고 로트 간 교차 대조합니다. 데이터는 사용자 PC에서만 처리됩니다.", "e_f": "파일 선택", "e_d": "폴더 선택", "s_lot": "로트 수", "s_file": "파일 수", "s_ok": "Pass 로트", "s_ng": "NG 로트", "s_fng": "NG 파일", "q": "로트 또는 파일명 검색…", "all": "전체", "nolot": "해당하는 로트가 없습니다", "pick": "왼쪽 목록에서 로트를 선택하세요.", "lot": "로트 {0}", "nfile": "파일 {0}개", "ngn": "NG · {0}/{1}개 파일", "ngc": "NG {0}", "toggle": "모두 펼치기 / 접기", "rel": "관련 다른 로트:", "img_n": "이미지 {0}개", "more": "… 외 {0}건 (CSV 파일 참조)", "none": "이상 없음", "b_img": "이미지 보기", "b_cmp": "비교", "k_img": "이미지 중복", "k_int": "Intensity 중복", "k_time": "측정 시간", "k_name": "이름·재질", "k_val": "값", "c_h": "두 파일 비교", "c_same": "같은 로트", "c_diff": "다른 로트", "c_meas": "측정: {0} · {1}초", "c_img": "스펙트럼·시료 이미지 · 중복 {0}개", "c_dup": "중복", "c_i": "이미지 {0}/{1}", "c_noimg": "중복 이미지 없음.", "c_rest": "두 파일의 나머지 이미지", "c_int": "Intensity · 원소 {0}/{1}개 일치", "c_el": "원소", "c_l": "왼쪽 파일", "c_r": "오른쪽 파일", "c_d": "차이", "c_leg": "빨강: 완전 일치. 노랑: ±0.5% 이내 차이.", "c_t": "측정 시간", "c_L": "왼쪽", "c_R": "오른쪽", "c_ov": "{0}초 겹침", "c_no": "겹침 없음", "close": "닫기", "r_h": "NG 판정 규칙", "r1": "다른 파일(다른 로트 포함)과 스펙트럼/시료 이미지 중복.", "r2": "다른 파일과 Intensity가 같거나 거의 같음(±0.5%), 특히 다른 로트의 동일 재질.", "r3": "측정 시간 동일 또는 겹침.", "r4": "파일 내 시간이 파일명의 시간과 불일치.", "r5": "재질명이 파일명과 불일치.", "r6": "Pass/Content/Intensity 결과가 Limits와 모순.", "r_n": "결과는 의심 징후일 뿐이며 담당자의 재확인이 필요합니다.", "n_none": ".xls/.xlsx 파일이 없습니다(수신 {0}개)", "n_ign": ".xls/.xlsx가 아닌 파일 {0}개 건너뜀", "n_dup": "이미 불러온 파일과 이름·크기가 같은 {0}개 건너뜀: {1}", "err": "파일을 읽을 수 없음: {0}", "x_ot": "[다른 로트: {0}]", "x_day": "측정일({0})이 파일명의 날짜와 다름", "x_hr": "측정 시각 {0}이(가) 파일명 시각과 불일치: 차이 {1}초, 예상 약 {2}–{3}초", "x_mat": "Material Name \"{0}\"이(가) 파일명과 불일치", "x_lim": "{0}: Content {1} ≥ Limits {2}인데 Pass로 표기", "x_i0": "{0}: Content {1} ppm인데 Intensity = 0", "x_nd": "{0}: Intensity {1}이(가) 큰데 Content = ND", "x_img": "스펙트럼/시료 이미지 {0}개가 {1}와(과) 중복", "x_ia": "Intensity 전체 일치({0}): {1}", "x_ib": "Intensity {0}개 값 일치({1}): {2}", "x_ic": "Intensity ±0.5% 근사 일치({0}): {1}", "x_td": "Test Date {0}이(가) {1}와(과) 동일", "x_ov": "측정 시간({0} → {1})이 {2}({3} → {4})와(과) 겹침"}, "en": {"ttl": "XRF DATA CHECK", "add": "Add files", "dir": "Folder", "csv": "Export CSV", "clr": "Clear all", "rules": "Rules", "e_h": "Drop XRF reports here", "e_p": "Accepts many lots and days (hundreds of files). Files are grouped by lot and cross-checked between lots. Data is processed on your computer only.", "e_f": "Choose files", "e_d": "Choose folder", "s_lot": "Lots", "s_file": "Files", "s_ok": "Pass lots", "s_ng": "NG lots", "s_fng": "NG files", "q": "Search lot or file name…", "all": "All", "nolot": "No matching lots", "pick": "Select a lot from the list on the left.", "lot": "Lot {0}", "nfile": "{0} files", "ngn": "NG · {0}/{1} files", "ngc": "{0} NG", "toggle": "Expand / collapse all", "rel": "Related to other lots:", "img_n": "{0} images", "more": "… and {0} more (see CSV)", "none": "No anomalies found", "b_img": "View images", "b_cmp": "Compare", "k_img": "Duplicate image", "k_int": "Duplicate intensity", "k_time": "Test time", "k_name": "Name / material", "k_val": "Values", "c_h": "Compare two files", "c_same": "Same lot", "c_diff": "Different lot", "c_meas": "Tested: {0} · {1}s", "c_img": "Spectrum / sample images · {0} duplicate", "c_dup": "DUPLICATE", "c_i": "image {0}/{1}", "c_noimg": "No duplicate images.", "c_rest": "Remaining images of both files", "c_int": "Intensity · {0}/{1} elements identical", "c_el": "Element", "c_l": "Left file", "c_r": "Right file", "c_d": "Difference", "c_leg": "Red: identical. Yellow: within ±0.5%.", "c_t": "Test time", "c_L": "Left", "c_R": "Right", "c_ov": "Overlaps {0} s", "c_no": "No overlap", "close": "Close", "r_h": "NG rules", "r1": "Spectrum/sample image duplicated with another file (even across lots).", "r2": "Identical or near-identical (±0.5%) intensity with another file, especially the same material in another lot.", "r3": "Identical or overlapping test time.", "r4": "Time inside the file differs from the time in the file name.", "r5": "Material name does not match the file name.", "r6": "Pass/Content/Intensity results contradict Limits.", "r_n": "Results are only warning signs and must be confirmed by a person.", "n_none": "No .xls/.xlsx files ({0} items received)", "n_ign": "Skipped {0} non-.xls/.xlsx files", "n_dup": "Skipped {0} files with the same name and size as already loaded: {1}", "err": "Cannot read file: {0}", "x_ot": "[OTHER LOT: {0}]", "x_day": "Test date ({0}) differs from the date in the file name", "x_hr": "Test time {0} differs from file-name time: gap {1}s, expected about {2}–{3}s", "x_mat": "Material Name \"{0}\" does not match the file name", "x_lim": "{0}: Content {1} ≥ Limits {2} but marked Pass", "x_i0": "{0}: Content {1} ppm but Intensity = 0", "x_nd": "{0}: Intensity {1} is high but Content = ND", "x_img": "{0} image(s) (spectrum/sample) duplicated with {1}", "x_ia": "All intensities identical ({0}) with {1}", "x_ib": "{0} intensity values identical ({1}) with {2}", "x_ic": "Intensity nearly identical ±0.5% ({0}) with {1}", "x_td": "Same Test Date {0} as {1}", "x_ov": "Test time ({0} → {1}) overlaps with {2} ({3} → {4})"}};
+let lang='vi';try{lang=localStorage.getItem('xrf-lang')||'vi'}catch(e){}if(!L[lang])lang='vi';
+const t=(k,...a)=>{let s=L[lang][k]??L.vi[k]??k;a.forEach((v,i)=>s=s.split('{'+i+'}').join(v));return s};
+const FL={ko:'<svg width="26" height="18" viewBox="0 0 26 18"><rect width="26" height="18" fill="#fff"/><path d="M9 9a4 4 0 0 1 8 0z" fill="#cd2e3a"/><path d="M9 9a4 4 0 0 0 8 0z" fill="#0047a0"/><path d="M3 3l3-1.6M3.8 4.6l3-1.6M20 16.6l3-1.6M20.8 15l3-1.6M20 1.4l3 1.6M20.8 3l3 1.6M3 15l3 1.6M3.8 13.4l3 1.6" stroke="#000" stroke-width="1"/></svg>',
+vi:'<svg width="26" height="18" viewBox="0 0 26 18"><rect width="26" height="18" fill="#da251d"/><path d="M13 4l3.2 9.95L7.8 7.8h10.4L9.8 13.95z" fill="#ff0"/></svg>',
+en:'<svg width="26" height="18" viewBox="0 0 26 18"><rect width="26" height="18" fill="#012169"/><path d="M0 0l26 18M26 0L0 18" stroke="#fff" stroke-width="3.6"/><path d="M0 0l26 18M26 0L0 18" stroke="#c8102e" stroke-width="1.4"/><path d="M13 0v18M0 9h26" stroke="#fff" stroke-width="6"/><path d="M13 0v18M0 9h26" stroke="#c8102e" stroke-width="3.4"/></svg>'};
+const LN={ko:'한국어',vi:'Tiếng Việt',en:'English'};
+function applyLang(){
+  document.documentElement.lang=lang;document.title=t('ttl');
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-ip]').forEach(e=>{e.placeholder=t(e.dataset.ip);e.setAttribute('aria-label',e.placeholder)});
+  document.querySelectorAll('#lg button').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
+}
+function recheck(){results.filter(r=>r.bad).forEach(r=>r.reasons=[{t:t('err',r.msg),k:'val'}]);check(results.filter(r=>!r.bad))}
+function setLang(c){lang=c;try{localStorage.setItem('xrf-lang',c)}catch(e){}applyLang();if($('dlg').open)$('dlg').close();if(results.length){recheck();render()}}
 ['pick','pick2'].forEach(i=>$(i).onclick=()=>$('fi').click());
 ['pickd','pickd2'].forEach(i=>$(i).onclick=()=>$('fd').click());
 $('fd').onchange=e=>run([...e.target.files]);$('fi').onchange=e=>run([...e.target.files]);
@@ -178,41 +192,41 @@ async function parse(file){
     info,els,imgs,blobs,dur,td,start:td?new Date(td-dur*1000):null,
     fn:gm?new Date(+gm[3],gm[4]-1,+gm[5],+gm[6],+gm[7],+gm[8]):null};
 }
-const fmt=d=>d?d.toLocaleString('vi-VN'):'?';
-const T=(a,b)=>{if(b.grp!==a.grp)a.links.add(b.grp);return b.name+(b.grp!==a.grp?' [LÔ KHÁC: '+b.grp+']':'')};
+const LOC={vi:'vi-VN',ko:'ko-KR',en:'en-GB'},fmt=d=>d?d.toLocaleString(LOC[lang]):'?';
+const T=(a,b)=>{if(b.grp!==a.grp)a.links.add(b.grp);return b.name+(b.grp!==a.grp?' '+t('x_ot',b.grp):'')};
 const R=(a,t,k,p)=>{if(!a.reasons.some(x=>x.t===t))a.reasons.push({t,k,p})};
 function check(list){
   list.forEach(f=>{f.reasons=[];f.links=new Set()});
   list.forEach((a,i)=>{
     if(a.td&&a.fn){
       const d=(a.td-a.fn)/1000;
-      if(a.td.toDateString()!==a.fn.toDateString())R(a,'Ngày đo ('+fmt(a.td)+') khác ngày ở tên file','name');
-      else if(d<a.dur-5||d>a.dur+40)R(a,'Giờ đo '+a.info['Test Date']+' lệch với giờ tên file: chênh '+Math.round(d)+'s, dự kiến khoảng '+a.dur+'–'+(a.dur+15)+'s','time');
+      if(a.td.toDateString()!==a.fn.toDateString())R(a,t('x_day',fmt(a.td)),'name');
+      else if(d<a.dur-5||d>a.dur+40)R(a,t('x_hr',a.info['Test Date'],Math.round(d),a.dur,a.dur+15),'time');
     }
     const mn=String(a.info['Material Name']||'').toUpperCase();
-    if(mn&&!mn.startsWith(a.mat))R(a,'Material Name "'+a.info['Material Name']+'" không khớp tên file','name');
+    if(mn&&!mn.startsWith(a.mat))R(a,t('x_mat',a.info['Material Name']),'name');
     a.els.forEach(e=>{
       const n=parseFloat(e.con),isND=String(e.con).trim()==='ND';
-      if(!isNaN(n)&&e.lim&&n>=e.lim&&e.res==='Pass')R(a,e.el+': Content '+n+' ≥ Limits '+e.lim+' nhưng ghi Pass','val');
-      if(!isNaN(n)&&n>0&&e.int===0)R(a,e.el+': có Content '+n+' ppm nhưng Intensity = 0','val');
-      if(isND&&e.int>=1&&e.el!=='Cl'&&e.el!=='S')R(a,e.el+': Intensity '+e.int+' lớn nhưng Content = ND','val');
+      if(!isNaN(n)&&e.lim&&n>=e.lim&&e.res==='Pass')R(a,t('x_lim',e.el,n,e.lim),'val');
+      if(!isNaN(n)&&n>0&&e.int===0)R(a,t('x_i0',e.el,n),'val');
+      if(isND&&e.int>=1&&e.el!=='Cl'&&e.el!=='S')R(a,t('x_nd',e.el,e.int),'val');
     });
     list.forEach((b,j)=>{
       if(j===i)return;
       const same=a.imgs.filter(h=>b.imgs.includes(h)).length;
-      if(same)R(a,'Trùng '+same+' ảnh (phổ/ảnh mẫu) với '+T(a,b),'img',b);
+      if(same)R(a,t('x_img',same,T(a,b)),'img',b);
       const com=a.els.filter(x=>b.els.some(y=>y.el===x.el));
       const eq=com.filter(x=>b.els.find(y=>y.el===x.el).int===x.int);
       const nz=eq.filter(x=>x.int!==0);
-      if(com.length>=3&&eq.length===com.length&&nz.length>=2)R(a,'Trùng toàn bộ Intensity ('+eq.map(x=>x.el+'='+x.int).join(', ')+') với '+T(a,b),'int',b);
-      else if(nz.length>=3)R(a,'Trùng '+nz.length+' giá trị Intensity ('+nz.map(x=>x.el+'='+x.int).join(', ')+') với '+T(a,b),'int',b);
+      if(com.length>=3&&eq.length===com.length&&nz.length>=2)R(a,t('x_ia',eq.map(x=>x.el+'='+x.int).join(', '),T(a,b)),'int',b);
+      else if(nz.length>=3)R(a,t('x_ib',nz.length,nz.map(x=>x.el+'='+x.int).join(', '),T(a,b)),'int',b);
       else if(a.mat===b.mat&&a.grp!==b.grp){
         const cl=com.filter(x=>{const y=b.els.find(z=>z.el===x.el).int;return x.int>=0.01&&Math.abs(x.int-y)/x.int<=0.005});
-        if(cl.length>=2)R(a,'Intensity gần như trùng ±0.5% ('+cl.map(x=>x.el+'≈'+x.int).join(', ')+') với '+T(a,b),'int',b);
+        if(cl.length>=2)R(a,t('x_ic',cl.map(x=>x.el+'≈'+x.int).join(', '),T(a,b)),'int',b);
       }
       if(a.td&&b.td){
-        if(+a.td===+b.td)R(a,'Trùng Test Date '+a.info['Test Date']+' với '+T(a,b),'time',b);
-        else if(a.start<b.td&&b.start<a.td)R(a,'Thời gian đo ('+fmt(a.start)+' → '+fmt(a.td)+') chồng lấn với '+T(a,b)+' ('+fmt(b.start)+' → '+fmt(b.td)+')','time',b);
+        if(+a.td===+b.td)R(a,t('x_td',a.info['Test Date'],T(a,b)),'time',b);
+        else if(a.start<b.td&&b.start<a.td)R(a,t('x_ov',fmt(a.start),fmt(a.td),T(a,b),fmt(b.start),fmt(b.td)),'time',b);
       }
     });
   });
@@ -227,41 +241,41 @@ const nbad=v=>v.filter(r=>r.reasons.length).length;
 function render(){
   const gl=groups(),gng=gl.filter(([k,v])=>nbad(v)).length,fng=results.filter(r=>r.reasons.length).length;
   $('empty').hidden=true;$('app').hidden=false;['pick','pickd','csv','clr'].forEach(i=>$(i).hidden=false);
-  $('sum').innerHTML=[['Số lô',gl.length,''],['Số file',results.length,''],['Lô Pass',gl.length-gng,'ok'],['Lô NG',gng,'ng'],['File NG',fng,'ng']].map(s=>'<div class="st '+s[2]+'"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join('');
+  $('sum').innerHTML=[[t('s_lot'),gl.length,''],[t('s_file'),results.length,''],[t('s_ok'),gl.length-gng,'ok'],[t('s_ng'),gng,'ng'],[t('s_fng'),fng,'ng']].map(s=>'<div class="st '+s[2]+'"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join('');
   const q=qs.toLowerCase();
   const vis=gl.filter(([k,v])=>(flt==='all'||(flt==='ng')===!!nbad(v))&&(!q||k.toLowerCase().includes(q)||v.some(r=>r.name.toLowerCase().includes(q))));
   if(!vis.some(([k])=>k===sel))sel=(vis.find(([k,v])=>nbad(v))||vis[0]||[])[0]||null;
-  $('ls').innerHTML=vis.map(([k,v])=>{const n=nbad(v);return '<button class="li'+(k===sel?' on':'')+'" data-lot="'+esc(k)+'"><i class="dot '+(n?'ng':'ok')+'"></i><span class="ln">'+esc(k)+'<div class="mut">'+v.length+' file</div></span>'+(n?'<span class="b NG">'+n+' NG</span>':'<span class="b Pass">Pass</span>')+'</button>'}).join('')||'<div class="ok0">Không có lô phù hợp</div>';
+  $('ls').innerHTML=vis.map(([k,v])=>{const n=nbad(v);return '<button class="li'+(k===sel?' on':'')+'" data-lot="'+esc(k)+'"><i class="dot '+(n?'ng':'ok')+'"></i><span class="ln">'+esc(k)+'<div class="mut">'+t('nfile',v.length)+'</div></span>'+(n?'<span class="b NG">'+t('ngc',n)+'</span>':'<span class="b Pass">Pass</span>')+'</button>'}).join('')||'<div class="ok0">'+t('nolot')+'</div>';
   const cur=vis.find(([k])=>k===sel);
-  if(!cur){$('det').innerHTML='<div class="ok0">Chọn một lô ở danh sách bên trái.</div>';return}
+  if(!cur){$('det').innerHTML='<div class="ok0">'+t('pick')+'</div>';return}
   const [k,v]=cur,n=nbad(v),lk=new Set();v.forEach(r=>r.links.forEach(x=>lk.add(x)));
   const fl=v.filter(r=>!q||k.toLowerCase().includes(q)||r.name.toLowerCase().includes(q)).sort((a,b)=>(b.reasons.length>0)-(a.reasons.length>0));
-  $('det').innerHTML='<div class="dh"><h2>Lô '+esc(k)+'</h2><span class="b '+(n?'NG':'Pass')+'">'+(n?'NG · '+n+'/'+v.length+' file':'Pass')+'</span><span class="sp mut">'+v.length+' file</span>'+(n?'<button class="cmp" data-all="1">Mở / thu gọn tất cả</button>':'')+'</div>'
-    +(lk.size?'<div class="rel">Liên quan lô khác: '+esc([...lk].join('; '))+'</div>':'')
+  $('det').innerHTML='<div class="dh"><h2>'+esc(t('lot',k))+'</h2><span class="b '+(n?'NG':'Pass')+'">'+(n?t('ngn',n,v.length):'Pass')+'</span><span class="sp mut">'+t('nfile',v.length)+'</span>'+(n?'<button class="cmp" data-all="1">'+t('toggle')+'</button>':'')+'</div>'
+    +(lk.size?'<div class="rel">'+t('rel')+' '+esc([...lk].join('; '))+'</div>':'')
     +fl.map(r=>{
       const m=r.reasons.length,kinds=[...new Set(r.reasons.map(x=>x.k))],op=open.has(r.id);
-      return '<div class="f'+(op?' op':'')+'"><button class="fh" data-f="'+r.id+'"><span class="b '+(m?'NG':'Pass')+'">'+(m?'NG':'Pass')+'</span><span class="fn"><b>'+esc(r.name)+'</b><div class="mut">'+esc(r.info['Test Date']||'')+' · '+r.dur+'s · '+r.imgs.length+' ảnh</div></span>'
-        +'<span class="kd">'+kinds.map(x=>'<i>'+KL[x]+'</i>').join('')+'</span><span class="cv">›</span></button>'
-        +(op?'<div class="fb">'+(m?'<ul>'+r.reasons.slice(0,12).map(x=>'<li><span>'+esc(x.t)+'</span>'+(x.p?'<button class="cmp" data-cmp="'+r.id+','+x.p.id+','+x.k+'">'+(x.k==='img'?'Xem ảnh':'So sánh')+'</button>':'')+'</li>').join('')+(m>12?'<li class="mut">… và '+(m-12)+' dấu hiệu khác (xem file CSV)</li>':'')+'</ul>':'<span class="mut">Không phát hiện bất thường</span>')+'</div>':'')+'</div>';
+      return '<div class="f'+(op?' op':'')+'"><button class="fh" data-f="'+r.id+'"><span class="b '+(m?'NG':'Pass')+'">'+(m?'NG':'Pass')+'</span><span class="fn"><b>'+esc(r.name)+'</b><div class="mut">'+esc(r.info['Test Date']||'')+' · '+r.dur+'s · '+t('img_n',r.imgs.length)+'</div></span>'
+        +'<span class="kd">'+kinds.map(x=>'<i>'+t('k_'+x)+'</i>').join('')+'</span><span class="cv">›</span></button>'
+        +(op?'<div class="fb">'+(m?'<ul>'+r.reasons.slice(0,12).map(x=>'<li><span>'+esc(x.t)+'</span>'+(x.p?'<button class="cmp" data-cmp="'+r.id+','+x.p.id+','+x.k+'">'+t(x.k==='img'?'b_img':'b_cmp')+'</button>':'')+'</li>').join('')+(m>12?'<li class="mut">'+t('more',m-12)+'</li>':'')+'</ul>':'<span class="mut">'+t('none')+'</span>')+'</div>':'')+'</div>';
     }).join('');
 }
 const url=(f,i)=>{const h=f.imgs[i];if(!U.has(h))U.set(h,URL.createObjectURL(f.blobs[i]));return U.get(h)};
 function show(h,sec){$('dlg').innerHTML=h;$('dlg').showModal();if(sec){const s=$('s-'+sec);if(s)s.scrollIntoView()}}
 function cmp(a,b,sec){
   const sh=[...new Set(a.imgs.filter(h=>b.imgs.includes(h)))];
-  const fig=(f,i,m)=>'<figure class="'+(m?'m':'')+'"><img data-z src="'+url(f,i)+'" alt="Ảnh '+(i+1)+' của '+esc(f.name)+'"><figcaption>'+(m?'<b>TRÙNG</b> · ':'')+'ảnh '+(i+1)+'/'+f.imgs.length+'</figcaption></figure>';
-  const head=f=>'<div><b>'+esc(f.name)+'</b><div class="mut">Lô '+esc(f.grp)+'<br>Đo: '+esc(f.info['Test Date']||'?')+' · '+f.dur+'s</div></div>';
+  const fig=(f,i,m)=>'<figure class="'+(m?'m':'')+'"><img data-z src="'+url(f,i)+'" alt="'+esc(f.name)+'"><figcaption>'+(m?'<b>'+t('c_dup')+'</b> · ':'')+t('c_i',i+1,f.imgs.length)+'</figcaption></figure>';
+  const head=f=>'<div><b>'+esc(f.name)+'</b><div class="mut">'+esc(t('lot',f.grp))+'<br>'+esc(t('c_meas',f.info['Test Date']||'?',f.dur))+'</div></div>';
   const same=a.grp===b.grp;
-  let h='<div class="mh"><h2>So sánh hai file</h2><span class="b '+(same?'wn':'NG')+'">'+(same?'Cùng lô':'Khác lô')+'</span><button class="x" data-x aria-label="Đóng">✕</button></div><div class="two">'+head(a)+head(b)+'</div>';
-  h+='<section id="s-img"><h3>Ảnh phổ / ảnh mẫu · '+sh.length+' ảnh trùng</h3>'+(sh.length?sh.map(x=>'<div class="pair">'+fig(a,a.imgs.indexOf(x),1)+fig(b,b.imgs.indexOf(x),1)+'</div>').join(''):'<p class="mut">Không có ảnh trùng.</p>');
+  let h='<div class="mh"><h2>'+t('c_h')+'</h2><span class="b '+(same?'wn':'NG')+'">'+t(same?'c_same':'c_diff')+'</span><button class="x" data-x aria-label="'+t('close')+'">✕</button></div><div class="two">'+head(a)+head(b)+'</div>';
+  h+='<section id="s-img"><h3>'+t('c_img',sh.length)+'</h3>'+(sh.length?sh.map(x=>'<div class="pair">'+fig(a,a.imgs.indexOf(x),1)+fig(b,b.imgs.indexOf(x),1)+'</div>').join(''):'<p class="mut">'+t('c_noimg')+'</p>');
   const oa=a.imgs.map((x,i)=>sh.includes(x)?'':fig(a,i)).join(''),ob=b.imgs.map((x,i)=>sh.includes(x)?'':fig(b,i)).join('');
-  if(oa||ob)h+='<details><summary>Ảnh còn lại của hai file</summary><div class="pair"><div class="strip">'+oa+'</div><div class="strip">'+ob+'</div></div></details>';
+  if(oa||ob)h+='<details><summary>'+t('c_rest')+'</summary><div class="pair"><div class="strip">'+oa+'</div><div class="strip">'+ob+'</div></div></details>';
   const com=a.els.filter(x=>b.els.some(y=>y.el===x.el));let ne=0;
   const rows=com.map(x=>{const y=b.els.find(z=>z.el===x.el).int,eq=x.int===y&&x.int!==0,cl=!eq&&x.int>=0.01&&Math.abs(x.int-y)/x.int<=0.005;if(eq)ne++;
     return '<tr class="'+(eq?'eq':cl?'cl':'')+'"><td>'+esc(x.el)+'</td><td>'+x.int+'</td><td>'+y+'</td><td>'+(x.int?((y-x.int)/x.int*100).toFixed(2)+'%':'–')+'</td></tr>'}).join('');
-  h+='</section><section id="s-int"><h3>Intensity · '+ne+'/'+com.length+' nguyên tố trùng khớp</h3><table><tr><th>Nguyên tố</th><th>File trái</th><th>File phải</th><th>Chênh lệch</th></tr>'+rows+'</table><p class="mut">Đỏ: trùng khớp hoàn toàn. Vàng: lệch trong ±0.5%.</p></section>';
+  h+='</section><section id="s-int"><h3>'+t('c_int',ne,com.length)+'</h3><table><tr><th>'+t('c_el')+'</th><th>'+t('c_l')+'</th><th>'+t('c_r')+'</th><th>'+t('c_d')+'</th></tr>'+rows+'</table><p class="mut">'+t('c_leg')+'</p></section>';
   if(a.td&&b.td){const ov=Math.round((Math.min(a.td,b.td)-Math.max(a.start,b.start))/1000);
-    h+='<section id="s-time"><h3>Thời gian đo</h3><p>Trái: '+fmt(a.start)+' → '+fmt(a.td)+'<br>Phải: '+fmt(b.start)+' → '+fmt(b.td)+'<br><b>'+(ov>0?'Chồng lấn '+ov+' giây':'Không chồng lấn')+'</b></p></section>'}
+    h+='<section id="s-time"><h3>'+t('c_t')+'</h3><p>'+t('c_L')+': '+fmt(a.start)+' → '+fmt(a.td)+'<br>'+t('c_R')+': '+fmt(b.start)+' → '+fmt(b.td)+'<br><b>'+(ov>0?t('c_ov',ov):t('c_no'))+'</b></p></section>'}
   show(h,sec);
 }
 let zs=[],zi=0;
@@ -270,6 +284,7 @@ document.addEventListener('click',e=>{
   const t=e.target,g=s=>t.closest(s);
   if(g('[data-z]')){zs=[...$('dlg').querySelectorAll('img[data-z]')];zoom(zs.indexOf(g('[data-z]')));return}
   if(g('[data-x]')){$('dlg').close();return}
+  if(g('[data-lang]')){setLang(g('[data-lang]').dataset.lang);return}
   if(g('[data-lot]')){sel=g('[data-lot]').dataset.lot;render();return}
   if(g('[data-flt]')){flt=g('[data-flt]').dataset.flt;document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b===g('[data-flt]')));render();return}
   if(g('[data-all]')){const ids=results.filter(r=>r.grp===sel&&r.reasons.length).map(r=>r.id),all=ids.every(i=>open.has(i));ids.forEach(i=>all?open.delete(i):open.add(i));render();return}
@@ -279,14 +294,14 @@ document.addEventListener('click',e=>{
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};$('lb').onclick=()=>$('lb').close();
 document.addEventListener('keydown',e=>{if($('lb').open&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))zoom(zi+(e.key==='ArrowRight'?1:-1))});
 $('q').oninput=e=>{qs=e.target.value.trim();render()};
-$('rl').onclick=()=>show('<div class="mh"><h2>Quy tắc đánh dấu NG</h2><button class="x" data-x aria-label="Đóng">✕</button></div><section><ol><li>Trùng ảnh phổ/ảnh mẫu với file khác (kể cả khác lô).</li><li>Trùng hoặc gần như trùng (±0.5%) Intensity với file khác, nhất là cùng loại vật liệu ở lô khác.</li><li>Trùng hoặc chồng lấn thời gian đo.</li><li>Giờ trong file lệch so với giờ ở tên file.</li><li>Tên vật liệu không khớp tên file.</li><li>Kết quả Pass/Content/Intensity mâu thuẫn với Limits.</li></ol><p class="mut">Kết quả chỉ là dấu hiệu nghi vấn, cần người xác nhận lại.</p></section>');
+$('rl').onclick=()=>show('<div class="mh"><h2>'+t('r_h')+'</h2><button class="x" data-x aria-label="'+t('close')+'">✕</button></div><section><ol>'+[1,2,3,4,5,6].map(i=>'<li>'+t('r'+i)+'</li>').join('')+'</ol><p class="mut">'+t('r_n')+'</p></section>');
 let tm=null;try{tm=localStorage.getItem('xrf-theme')}catch(e){}
 if(tm)document.documentElement.dataset.theme=tm;
 $('th').onclick=()=>{const d=document.documentElement,n=(d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('xrf-theme',n)}catch(e){}};
 async function run(files){
   const all=files;files=files.filter(f=>/\.xlsx?$/i.test(f.name));const ign=all.filter(f=>!files.includes(f));
   $('note').innerHTML='';
-  if(!files.length){$('app').hidden=false;$('empty').hidden=!results.length;$('note').innerHTML='<span class="ch">Không có file .xls/.xlsx nào ('+all.length+' mục đã nhận)</span>';return}
+  if(!files.length){$('app').hidden=false;$('empty').hidden=!results.length;$('note').innerHTML='<span class="ch">'+t('n_none',all.length)+'</span>';return}
   $('app').hidden=false;$('empty').hidden=true;
   const skip=[];let n=0;
   for(const f of files){
@@ -294,17 +309,17 @@ async function run(files){
     if(store.has(k))skip.push(f.name);
     else{
       try{store.set(k,await parse(f))}
-      catch(e){store.set(k,{key:k,name:f.name,mat:'?',grp:'Lỗi đọc file',info:{},els:[],imgs:[],blobs:[],dur:0,reasons:[{t:'Không đọc được file: '+e.message,k:'val'}],links:new Set(),bad:1})}
+      catch(e){store.set(k,{key:k,name:f.name,mat:'?',grp:'Lỗi đọc file',info:{},els:[],imgs:[],blobs:[],dur:0,msg:e.message,reasons:[{t:t('err',e.message),k:'val'}],links:new Set(),bad:1})}
       store.get(k).id=ID.push(store.get(k))-1;
     }
     $('prog').firstElementChild.style.width=(++n/files.length*100)+'%';
     if(n%5===0)await new Promise(r=>setTimeout(r));
   }
   results=[...store.values()].sort((a,b)=>(a.td||0)-(b.td||0));
-  check(results.filter(r=>!r.bad));
+  recheck();
   render();setTimeout(()=>$('prog').firstElementChild.style.width='0',400);
-  if(ign.length)$('note').insertAdjacentHTML('beforeend','<span class="ch">Bỏ qua '+ign.length+' file không phải .xls/.xlsx</span>');
-  if(skip.length)$('note').insertAdjacentHTML('beforeend','<span class="ch">Bỏ qua '+skip.length+' file trùng tên và dung lượng với file đã nạp: '+esc(skip.slice(0,3).join(', '))+(skip.length>3?'…':'')+'</span>');
+  if(ign.length)$('note').insertAdjacentHTML('beforeend','<span class="ch">'+t('n_ign',ign.length)+'</span>');
+  if(skip.length)$('note').insertAdjacentHTML('beforeend','<span class="ch">'+t('n_dup',skip.length,esc(skip.slice(0,3).join(', '))+(skip.length>3?'…':''))+'</span>');
 }
 $('clr').onclick=()=>{store.clear();ID.length=0;open.clear();U.forEach(u=>URL.revokeObjectURL(u));U.clear();results=[];sel=null;$('note').innerHTML='';$('app').hidden=true;$('empty').hidden=false;['pick','pickd','csv','clr'].forEach(i=>$(i).hidden=true);$('fi').value='';$('fd').value=''};
 $('csv').onclick=()=>{
@@ -312,6 +327,7 @@ $('csv').onclick=()=>{
   const t='\ufeffLo,File,Ket qua,Chi tiet\n'+results.map(r=>[q(r.grp),q(r.name),r.reasons.length?'NG':'Pass',q(r.reasons.map(x=>x.t).join(' | '))].join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='ket-qua-xrf.csv';a.click();
 };
+$('lg').innerHTML=['ko','vi','en'].map(c=>'<button data-lang="'+c+'" title="'+LN[c]+'" aria-label="'+LN[c]+'">'+FL[c]+'</button>').join('');applyLang();
 </script>
 </body>
 </html>
